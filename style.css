@@ -104,7 +104,6 @@ figcaption { padding-block: .65rem; color: var(--muted); font-weight: 400; }
 .research-figure figcaption strong { display: block; margin-bottom: .35rem; color: var(--ink); }
 .result-card strong { display: block; color: var(--blue); font: 400 clamp(2.5rem, 4vw, 4rem)/1.2 var(--display); }
 .research-note, .quiet-note { margin-top: 1.4rem; color: var(--muted); font-size: .9rem; }
-.mission-demo video { margin-top: 1.25rem; width: min(100%, 52rem); background: var(--ink); }
 .detail-list { margin: 0; }
 .detail-list div { display: grid; grid-template-columns: minmax(9rem, .65fr) 1.6fr; gap: .3rem 1.4rem; padding-block: 1rem; border-top: 1px solid var(--rule); }
 .detail-list dt { color: var(--blue); }
