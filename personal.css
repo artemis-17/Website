@@ -34,7 +34,8 @@ h1, h2, h3, p, pre, figure { margin: 0; }
 .skip-link { position: absolute; left: 1rem; top: .6rem; z-index: 2; padding: .4rem .65rem; transform: translateY(-160%); background: var(--paper); }
 .skip-link:focus { transform: none; }
 .wrap { width: min(45rem, 100% - 2.5rem); margin-inline: auto; }
-.landing .wrap { width: min(38rem, 100% - clamp(2.4rem, 9vw, 5rem)); margin-block: clamp(3rem, 10vh, 7rem) 3rem; }
+.landing { display: grid; align-content: center; min-height: 100vh; min-height: 100svh; padding-block: 1.5rem; }
+.landing .wrap { width: min(38rem, 100% - clamp(2.4rem, 9vw, 5rem)); }
 .masthead { position: relative; isolation: isolate; }
 .masthead h1 { font: 700 clamp(4.25rem, 12.3vw, 8.25rem)/.91 Basteleur, Georgia, serif; letter-spacing: -.073em; }
 .masthead h1 span { display: block; }
@@ -88,7 +89,6 @@ details[open] .branch-prompt::before { content: '-'; }
 .pub-row p, .doi { font-size: .86rem; }
 .doi { display: inline-block; margin-top: .3rem; }
 @media (max-width: 510px) {
-  .landing .wrap { margin-block: 2.5rem; }
   .masthead h1 { font-size: clamp(3.6rem, 14vw, 5.6rem); }
   .orbit-ascii { top: 37%; font-size: clamp(.42rem, 1.65vw, .68rem); }
   .index-row { min-height: 2.9rem; }
