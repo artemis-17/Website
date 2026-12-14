@@ -1,5 +1,5 @@
 import { colorFor, groups, paletteStops } from './typewriter-palettes.js';
-import { attachEIText, decodeEIImage, eiInk, eiName, eiStops } from './typewriter-ei.js?v=4';
+import { attachEIText, decodeEIImage, eiInk, eiName, eiStops } from './typewriter-ei.js?v=5';
 
 const defaults = {
   text: 'Color is a form of handwriting.\n\n  Each letter leaves a trace.\n  Each space lets it breathe.',
