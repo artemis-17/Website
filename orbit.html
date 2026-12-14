@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="An interactive 3D laboratory for spacecraft relative motion in the RTN frame, with Hill–Clohessy–Wiltshire and nonlinear two-body models.">
+  <title>Relative Orbit Visualizer | Ethan Z. Olson</title>
+  <link rel="icon" href="icons8-satellite-48.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="orbit.css">
+  <script type="module" src="orbit.js"></script>
+</head>
+<body class="orbit">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Ethan Z. Olson</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="side-projects.html" aria-current="location">Side Projects</a>
+    </nav>
+  </header>
+  <main id="main" class="shell">
+    <nav class="project-nav" aria-label="Side projects"><a href="side-projects.html">All projects</a><a href="typewriter.html">Chromatic Typewriter</a><a href="orbit.html" aria-current="page">Orbit Visualizer</a></nav>
+    <section class="project-heading tool-heading"><h1>Relative Orbit Visualizer</h1><p>Follow a formation around Earth, from the chief spacecraft’s point of view.</p></section>
+    <section class="orbit-lab" aria-label="Orbit simulation">
+      <div class="orbit-top">
+        <label>Preset <select id="preset"><option value="formation">Bounded formation</option><option value="train">Along-track train</option><option value="cross">Cross-track oscillation</option><option value="drift">Radial drift</option><option value="custom">Custom initial state</option></select></label>
+        <label>Dynamics <select id="model"><option value="hcw">HCW (linear)</option><option value="two-body">Nonlinear two-body</option><option value="compare" selected>Compare both</option></select></label>
+        <div class="view-selectors">
+          <label>View <select id="view"><option value="oblique">Oblique</option><option value="rt">R–T plane</option><option value="rn">R–N plane</option><option value="tn">T–N plane</option><option value="free" disabled>Free camera</option></select></label>
+          <label>Projection <select id="projection"><option value="orthographic">Orthographic</option><option value="perspective">Perspective</option></select></label>
+        </div>
+      </div>
+      <div class="orbit-scene">
+        <canvas id="orbit-canvas" tabindex="0" aria-label="Three-dimensional relative spacecraft trajectories" aria-describedby="camera-help">The spacecraft state table below provides the current numerical positions and velocities.</canvas>
+        <p id="camera-help" class="camera-help">Drag or use arrow keys to rotate. Use + and − to zoom.</p>
+        <div class="zoom-controls" aria-label="Camera zoom"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="camera-reset" aria-label="Reset camera">Reset view</button></div>
+      </div>
+      <div class="orbit-legend" id="orbit-legend" aria-label="Plot legend"></div>
+      <div class="playback">
+        <div class="play-buttons"><button type="button" id="play" class="primary-link" aria-pressed="false">Play</button><button type="button" id="restart">Restart</button></div>
+        <label class="timeline-label" for="timeline"><span>Timeline</span><output id="clock" for="timeline" aria-live="off"></output><input id="timeline" type="range" min="0" max="100" step="0.1" value="0"></label>
+        <label>Speed <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      </div>
+      <div class="orbit-readout"><span id="period"></span><span id="separation"></span><span id="model-difference"></span></div>
+      <p class="orbit-error" id="orbit-error" role="alert" hidden></p>
+    </section>
+    <div class="orbit-inspector">
+      <section class="orbit-options" aria-label="Simulation settings">
+        <details id="formation-controls">
+          <summary>Formation geometry</summary>
+          <div class="forming-controls">
+            <label>Radial amplitude <output for="radial-amplitude"></output><input id="radial-amplitude" type="range" min="1" max="15" step="0.5" value="8"></label>
+            <label>Cross-track amplitude <output for="cross-amplitude"></output><input id="cross-amplitude" type="range" min="0" max="18" step="0.5" value="5"></label>
+            <label>Deputy phase spacing <output for="phase-spacing"></output><input id="phase-spacing" type="range" min="15" max="180" step="5" value="120"></label>
+            <label>Initial orbital phase <output for="first-phase"></output><input id="first-phase" type="range" min="0" max="360" step="1" value="30"></label>
+          </div>
+        </details>
+        <details id="initial-controls">
+          <summary>Chief &amp; initial states</summary>
+          <form id="initial-form">
+            <div class="input-grid">
+              <label>Chief perigee (km above Earth)<input id="altitude" type="number" min="160" max="42000" step="any" value="500" required></label>
+              <label>Chief eccentricity<input id="eccentricity" type="number" min="0" max="0.35" step="any" value="0" required></label>
+              <label>Chief true anomaly (°)<input id="anomaly" type="number" min="0" max="360" step="any" value="0" required></label>
+              <label>Propagation span<select id="duration"><option value="1">1 chief orbit</option><option value="2">2 chief orbits</option><option value="3">3 chief orbits</option></select></label>
+              <label>Deputies<select id="deputy-count"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+            </div>
+            <div id="initial-deputies" class="deputy-inputs"></div>
+            <button type="submit" class="primary-link">Apply initial conditions</button>
+          </form>
+        </details>
+        <details>
+          <summary>Display &amp; export</summary>
+          <div class="display-options">
+            <label><input id="show-orbits" type="checkbox" checked> Complete paths</label>
+            <label><input id="show-trails" type="checkbox" checked> Recent trails</label>
+            <label><input id="show-axes" type="checkbox" checked> RTN axes</label>
+            <label><input id="show-vectors" type="checkbox"> Velocity vectors</label>
+          </div>
+          <div class="export-orbit"><button type="button" id="export-image">Export view PNG</button><button type="button" id="export-trajectory">Export trajectory CSV</button></div>
+          <p id="orbit-export-status" class="orbit-status" role="status"></p>
+        </details>
+      </section>
+      <section class="state-data" aria-labelledby="state-title">
+        <h2 id="state-title">Spacecraft state</h2>
+        <div class="state-table" tabindex="0" aria-label="Scrollable spacecraft state table">
+          <table><thead><tr><th scope="col">Deputy</th><th scope="col">R / T / N (km)</th><th scope="col">Ṙ / Ṫ / Ṅ (m/s)</th><th scope="col">Chief range (km)</th></tr></thead><tbody id="state-rows"></tbody></table>
+        </div>
+        <p id="state-model" class="orbit-caption"></p>
+        <details id="range-history"><summary>Range history</summary><canvas id="history-canvas" aria-label="Time history of each deputy’s distance from the chief"><span>Use the trajectory CSV to inspect the range history.</span></canvas><p class="orbit-caption">Chief range versus time. The vertical line marks the current simulation time.</p></details>
+      </section>
+    </div>
+    <details class="model-notes">
+      <summary>Reference frame &amp; model assumptions</summary>
+      <div><p><strong>RTN (chief-centered LVLH).</strong> R points away from Earth, N follows the chief’s angular momentum, and T completes the right-handed frame. Velocities are time derivatives of RTN coordinates. Displayed velocity arrows use a 300-second scale and do not represent vehicle attitude.</p>
+      <p><strong>Hill–Clohessy–Wiltshire (HCW)</strong> is the analytical linearization around a circular chief orbit. Its accuracy decreases at large separations. <strong>Nonlinear two-body</strong> propagates the chief and deputies independently under a spherical Earth’s gravity and transforms both position and velocity back into RTN. Comparison starts both models from the same state and requires zero chief eccentricity.</p>
+      <p>Both models are unforced and omit perturbations, spacecraft size, and maneuvers. The chart uses one spatial scale for all three axes. At 1× playback, one chief period passes in 20 wall-clock seconds. The CSV uses 180 sample intervals per chief orbit and includes both models in comparison mode.</p>
+      <p><a href="https://lws.larc.nasa.gov/pdf_files/14%20NASA_TP-2018-219822%2C%20Navigation%20Filter%20Best%20Practices.pdf#page=75">NASA HCW derivation</a> · <a href="https://spsweb.fltops.jpl.nasa.gov/portaldataops/mpg/MPG_Docs/MPG%20Book/Release/Chapter7-OrbitalMechanics.pdf#page=5">JPL orbital mechanics reference</a></p></div>
+    </details>
+
+  </main>
+  <footer class="footer shell"><span>Ethan Z. Olson</span><div><a href="mailto:olson7@arizona.edu">Email</a><a href="https://www.linkedin.com/in/ethan-z-olson-353345222/">LinkedIn</a><a href="https://github.com/artemis-17">GitHub</a></div></footer>
+</body>
+</html>

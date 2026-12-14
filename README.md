@@ -1,9 +1,10 @@
-# Ethan Z. Olson | Research portfolio
+# Ethan Z. Olson | Personal research portfolio
 
-This is a static GitHub Pages site. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/`. The site uses native HTML, CSS, and JavaScript. There is no build step or package installation.
+Static GitHub Pages site. Serve the repository root with `python -m http.server 8000`, then open `http://localhost:8000/`. There is no package installation or project-specific build step.
 
-- `index.html` includes an interactive Hill–Clohessy–Wiltshire relative orbit. The chief is assumed to be in a circular 500 km Earth orbit. The simulation uses linearized, unforced two-body equations and is for illustration.
-- `projects.html` contains the master’s thesis overview, and original figures with captions. The thesis PDF is intentionally not hosted here.
-- `publications.html` lists papers and conference presentations. The IEEE Control Systems Letters paper links to its DOI. The AAS/thesis, IFAC, and MECC entries are listed by title and venue.
-- `resume.html` covers research experience and education.
-- `typewriter.html` turns typed characters into proportional color blocks. It uses a native textarea, a CSS text measurement layer, and Canvas. Compositions and settings stay in browser storage under `chromatic-typewriter-v1`. PNG export uses the active view, the current sheet’s wrapping, and the selected crop, background, and resolution. The starting specimen is editable and can be cleared and restored with the editor’s undo shortcut.
+- `index.html` brings together Ethan’s research, education, experience, and publications. `assets/ethan-olson-cv.pdf` is generated from the homepage using its print stylesheet. Previous Research, Publications, and About URLs forward to their corresponding sections.
+- `side-projects.html` links to the Chromatic Typewriter and Relative Orbit Visualizer.
+- `typewriter.html` uses native browser editing, Canvas, and local storage to turn characters into color and export PNG images. Its storage key is `chromatic-typewriter-v1`.
+- `orbit.html` supports four deputies, chief-centered RTN camera views, playback, custom initial states, history, and PNG and CSV exports. The dynamics module provides the closed-form HCW state transition and exact elliptic two-body propagation with an RTN position and velocity transform. HCW and model comparison require a circular chief.
+
+Run `node --test tests/orbit-physics.test.mjs` with Node 22 or newer. The tests exercise the HCW solution, compare both models with independently integrated equations, verify conservation laws and RTN velocities, and check invalid model configurations.

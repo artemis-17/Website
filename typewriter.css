@@ -1,19 +1,16 @@
-.type-heading { padding-block: clamp(2rem, 4.5vw, 4.25rem) clamp(1.5rem, 3vw, 2.5rem); }
-.type-heading h1 { font-size: clamp(2.8rem, 7.6vw, 8rem); }
-.type-heading p { font-size: 1.05rem; margin-top: .85rem; }
 .instrument { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15.5rem, 18rem); gap: clamp(1.2rem, 3.7vw, 3.5rem); align-items: start; padding-bottom: clamp(2.4rem, 6vw, 5rem); }
-.workspace { --paper-ink: #1a1d24; background: #e8e5d9; padding: 0 clamp(.6rem, 2vw, 1.5rem); min-width: 0; border-top: 1px solid var(--ink); }
+.workspace { --paper-ink: #1a1d24; background: var(--faint); padding: 0 clamp(.6rem, 2vw, 1.3rem); min-width: 0; border-top: 1px solid var(--rule); }
 .paper-toolbar, .paper-caption { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .25rem .8rem; }
 .paper-toolbar { min-height: 3.3rem; }
-.paper-toolbar button { border: 0; background: transparent; color: var(--ink); min-height: 2.75rem; font: 700 .8rem var(--mono); padding-inline: .45rem; }
-.paper-toolbar button[aria-pressed="true"] { background: var(--blue); color: white; min-height: 2rem; padding-inline: .65rem; }
+.paper-toolbar button { border: 0; background: transparent; color: var(--ink); min-height: 2.75rem; font: 600 .81rem var(--body); padding-inline: .45rem; }
+.paper-toolbar button[aria-pressed="true"] { background: var(--white); color: var(--accent); min-height: 2rem; padding-inline: .65rem; box-shadow: inset 0 -1px var(--accent); }
 .paper-toolbar button:hover { text-decoration: underline; text-underline-offset: .2em; }
 .view-controls, .paper-actions { display: flex; align-items: center; gap: .3rem; }
-.paper-toolbar .export-button { min-height: 2.1rem; padding-inline: .6rem; gap: .35rem; color: white; background: var(--blue); }
-.paper-toolbar .export-button:hover { background: var(--ink); text-decoration: none; }
+.paper-toolbar .export-button { min-height: 2.1rem; padding-inline: .6rem; gap: .35rem; color: var(--white); background: var(--ink); }
+.paper-toolbar .export-button:hover { background: var(--accent); text-decoration: none; }
 .paper-caption { min-height: 3rem; padding-block: .55rem; font: .75rem/1.45 var(--mono); color: var(--muted); }
 #character-count { white-space: nowrap; }
-.composition-paper { position: relative; isolation: isolate; background: var(--sheet, #fffdf6); color: var(--paper-ink); min-height: clamp(20rem, 46vw, 38rem); box-shadow: 0 2px 8px #29221813; }
+.composition-paper { position: relative; isolation: isolate; background: var(--sheet, #fffdf6); color: var(--paper-ink); min-height: clamp(20rem, 46vw, 38rem); box-shadow: 0 1px 4px #2922180a; }
 .composition-paper:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
 .composition-text { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: var(--margin, 38px); border: 0; border-radius: 0; font: var(--size, 30px)/var(--line, 44px) Georgia, 'Times New Roman', serif; letter-spacing: var(--tracking, 0px); font-variant-ligatures: none; font-kerning: none; text-align: var(--alignment, left); white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; }
 .measure { visibility: hidden; pointer-events: none; }
@@ -24,7 +21,7 @@
 #composition::placeholder { color: var(--paper-ink); opacity: .65; }
 #composition::selection { background: #6886fa64; }
 #composition.color-view::selection { color: transparent; }
-.instrument-tools { border-top: 1px solid var(--ink); }
+.instrument-tools { border-top: 1px solid var(--rule); }
 .tool-section { border-bottom: 1px solid var(--rule); padding: .8rem 0 .95rem; }
 .tool-section h2 { display: inline; font-size: 1.75rem; letter-spacing: -.05em; }
 .tool-section label { font-size: .875rem; }
@@ -44,7 +41,7 @@
 .legend-key { display: flex; flex-wrap: wrap; gap: .28rem; padding: 0; margin: .2rem 0 .35rem; list-style: none; }
 .legend-chip { min-width: 1.42rem; text-align: center; display: block; font: .77rem/1.4 var(--mono); padding: .12rem .17rem; background: transparent; color: var(--ink); border: 0; }
 button.legend-chip { min-width: 1.7rem; min-height: 2rem; }
-button.legend-chip:hover, button.legend-chip[aria-pressed="true"] { background: #dedfe9; }
+button.legend-chip:hover, button.legend-chip[aria-pressed="true"] { background: var(--faint); }
 .legend-chip span { display: block; height: .49rem; min-width: .85rem; margin: .06rem auto; }
 .slider-line { margin-top: .55rem; display: grid; grid-template-columns: 1fr auto; align-items: center; }
 .slider-line output { color: var(--muted); font: .75rem var(--mono); }
@@ -65,7 +62,6 @@ button.legend-chip:hover, button.legend-chip[aria-pressed="true"] { background: 
 }
 @media (max-width: 480px) {
   .instrument-tools { display: block; }
-  .type-heading h1 { max-width: 8ch; font-size: clamp(2.75rem, 12vw, 3.95rem); }
   .paper-toolbar { gap: .1rem; }
   .paper-toolbar button { font-size: .71rem; }
 }
