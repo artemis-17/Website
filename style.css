@@ -1,5 +1,6 @@
 :root {
-  color-scheme: light;
+  color-scheme: only light;
+  background-color: var(--paper);
   --paper: #faf9f5;
   --ink: #282522;
   --muted: #625e56;
@@ -99,23 +100,36 @@ h3 { font-size: clamp(1.35rem, 2.2vw, 2rem); }
   .profile-layout { grid-template-columns: minmax(7rem,.42fr) minmax(0,1.58fr); gap: 1.6rem; }
 }
 @media (max-width: 620px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .site-header { min-height: 3.9rem; gap: .65rem; }
   .brand { font-size: .98rem; }
   .nav { gap: .75rem; }
   .nav a { font-size: .8rem; }
-  .portrait { grid-template-columns: 1fr; gap: 1.35rem; }
-  .portrait h1 { max-width: 10ch; line-height: .9; }
+  .portrait { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding-block: 1.75rem 1.25rem; }
+  .portrait h1 { font-size: clamp(2.65rem, 12vw, 4.65rem); line-height: .98; }
+  .portrait-copy p:first-child { font-size: clamp(1.25rem, 5vw, 1.65rem); }
+  .portrait-copy p + p { margin-top: .45rem; }
   .portrait-contact { justify-items: start; display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; }
+  .portrait-contact a { display: inline-flex; align-items: center; min-height: 1.75rem; }
   .profile-layout, .project-directory { display: block; }
-  .profile-index { position: static; display: flex; flex-wrap: wrap; gap: .15rem .85rem; padding-top: .65rem; }
+  .profile-index { position: static; display: flex; flex-wrap: wrap; gap: .1rem .85rem; padding-top: .35rem; }
   .profile-index a { font-size: .8rem; min-height: 2.3rem; align-content: center; }
-  .project-entry + .project-entry { margin-top: 2.4rem; }
+  .profile-section { padding-block: 1.55rem; }
+  .research-section { padding-top: .95rem; }
+  .profile-section h2 { margin-bottom: .6rem; }
+  .thesis-figure { margin-block: .95rem .9rem; }
+  .project-heading { padding-block: 1.5rem 1.25rem; }
+  .project-heading p { margin-top: .4rem; }
+  .tool-heading h1 { font-size: clamp(2.25rem, 9vw, 3.65rem); }
+  .project-directory { padding-bottom: 2rem; }
+  .project-entry + .project-entry { margin-top: 1.7rem; }
+  .project-figure { aspect-ratio: 1.7; margin-bottom: .75rem; }
   .project-nav { column-gap: .82rem; }
   .project-nav a { font-size: .74rem; }
+  .footer { min-height: 4.3rem; }
 }
 @media (max-width: 370px) {
   .chronology > div { grid-template-columns: 1fr; }
-  .tool-heading h1 { font-size: 2.55rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

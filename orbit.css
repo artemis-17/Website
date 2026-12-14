@@ -61,10 +61,12 @@
   .orbit-inspector { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
+  .orbit-top, .playback { gap: .5rem .65rem; padding-block: .6rem; }
   .orbit-top > label { flex: 1 1 44%; min-width: 0; }
   .view-selectors { width: 100%; }
   .view-selectors label { flex: 1; }
   .orbit-top select { font-size: .75rem; padding-left: .3rem; min-width: 0; width: 100%; }
+  #orbit-canvas { height: clamp(15.5rem, 67vw, 20rem); }
   .camera-help { max-width: 53%; font-size: .66rem; }
   .orbit-legend { column-gap: .7rem; }
   .orbit-legend .model-legend { margin-left: 0; }
