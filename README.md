@@ -8,4 +8,4 @@ Static GitHub Pages site. Serve the repository root with `python -m http.server 
 
 Run `node --test tests/orbit-physics.test.mjs` with Node 22 or newer. The tests exercise the HCW solution, compare both models with independently integrated equations, verify conservation laws and RTN velocities, and check invalid model configurations.
 
-The personal pages use [Basteleur by Keussel](https://gitlab.com/velvetyne/basteleur) and [IBM Plex Mono](https://github.com/IBM/plex). Both font files are served locally with their accompanying licenses in `assets/fonts/`.
+The personal pages use [Basteleur by Keussel](https://gitlab.com/velvetyne/basteleur) for the landing name and [Sergamon](https://sgmonda.com/sergamon/) for body text, with [IBM Plex Mono](https://github.com/IBM/plex) as a fallback. The fonts and their licenses are in `assets/fonts/`.
