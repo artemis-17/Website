@@ -50,10 +50,10 @@ h3 { font-size: clamp(1.35rem, 2.2vw, 2rem); }
 .portrait-copy p:first-child { font: 400 clamp(1.5rem, 3vw, 2.75rem)/1.15 var(--display); letter-spacing: -.033em; }
 .portrait-copy p + p { margin-top: .7rem; color: var(--muted); max-width: 51ch; }
 .portrait-contact { display: grid; justify-items: end; gap: .62rem; font-size: .88rem; }
-.portrait-contact a:not(.cv-link) { color: var(--muted); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .23em; }
+.portrait-contact a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .23em; }
 .portrait-contact a:hover { color: var(--accent); }
-.cv-link, .primary-link { display: inline-flex; gap: .75rem; align-items: center; width: fit-content; min-height: 2.75rem; padding: .47rem .8rem; background: var(--ink); border: 1px solid var(--ink); color: var(--white); font: 600 .81rem/1.2 var(--body); transition: background .23s var(--ease), color .23s var(--ease); }
-.cv-link:hover, .primary-link:hover { color: var(--ink); background: transparent; }
+.primary-link { display: inline-flex; gap: .75rem; align-items: center; width: fit-content; min-height: 2.75rem; padding: .47rem .8rem; background: var(--ink); border: 1px solid var(--ink); color: var(--white); font: 600 .81rem/1.2 var(--body); transition: background .23s var(--ease), color .23s var(--ease); }
+.primary-link:hover { color: var(--ink); background: transparent; }
 .profile-layout { display: grid; grid-template-columns: minmax(9rem,.53fr) minmax(0,1.47fr); gap: 2.1rem clamp(2.4rem, 8vw, 8rem); border-top: 1px solid var(--rule); }
 .profile-index { position: sticky; top: 2rem; align-self: start; padding-top: 2.55rem; display: grid; justify-items: start; gap: .05rem; }
 .profile-index a { font-size: .88rem; color: var(--muted); padding-block: .4rem; }
@@ -126,7 +126,7 @@ h3 { font-size: clamp(1.35rem, 2.2vw, 2rem); }
   @page { margin: 15mm 18mm; }
   body { background: white; color: #222; font-size: 9.5pt; line-height: 1.3; }
   .shell { width: 100%; }
-  .site-header, .footer, .skip-link, .profile-index, .cv-link, .thesis-figure { display: none; }
+  .site-header, .footer, .skip-link, .profile-index, .thesis-figure { display: none; }
   .portrait { display: block; padding: 0 0 8pt; }
   .portrait h1 { font-size: 34pt; letter-spacing: -.04em; margin-bottom: 5pt; }
   .portrait-copy p:first-child { font-size: 14pt; }
