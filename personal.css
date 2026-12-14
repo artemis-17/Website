@@ -34,7 +34,8 @@ h1, h2, h3, p, pre, figure { margin: 0; }
 .skip-link { position: absolute; left: 1rem; top: .6rem; z-index: 2; padding: .4rem .65rem; transform: translateY(-160%); background: var(--paper); }
 .skip-link:focus { transform: none; }
 .wrap { width: min(45rem, 100% - 2.5rem); margin-inline: auto; }
-.landing { display: grid; align-content: center; min-height: 100vh; min-height: 100svh; padding-block: 1.5rem; }
+.landing-root { scrollbar-gutter: stable both-edges; }
+.landing { display: grid; align-content: center; min-height: 100vh; min-height: 100svh; padding-block: 1.5rem; overflow-anchor: none; }
 .landing .wrap { width: min(38rem, 100% - clamp(2.4rem, 9vw, 5rem)); }
 .masthead { position: relative; isolation: isolate; }
 .masthead h1 { font: 700 clamp(4.25rem, 12.3vw, 8.25rem)/.91 Basteleur, Georgia, serif; letter-spacing: -.073em; }
@@ -51,7 +52,8 @@ h1, h2, h3, p, pre, figure { margin: 0; }
 .branch-prompt::before { content: '+'; }
 details[open] .branch-prompt::before { content: '-'; }
 .index-row::-webkit-details-marker { display: none; }
-.project-tree { padding: .5rem 0 .75rem 2.45rem; margin: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+#side-projects { position: relative; }
+.project-tree { position: absolute; inset: 100% 0 auto; padding: .5rem 0 .75rem 2.45rem; margin: 0; list-style: none; border-bottom: 1px solid var(--rule); }
 .project-tree li { display: flex; align-items: baseline; gap: .6rem; }
 .project-tree li::before { content: '├─'; }
 .project-tree li:last-child::before { content: '└─'; }
