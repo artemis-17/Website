@@ -21,6 +21,15 @@
 #composition::placeholder { color: var(--paper-ink); opacity: .65; }
 #composition::selection { background: #6886fa64; }
 #composition.color-view::selection { color: transparent; }
+.paper-actions[hidden], .paper-caption[hidden], #paper[hidden], #ei-decode[hidden], #ei-decode-panel[hidden] { display: none; }
+#ei-unlock { position: fixed; bottom: 0; left: 0; z-index: 2; width: 28px; height: 28px; padding: 0; border: 0; opacity: 0; background: transparent; cursor: default; }
+.ei-panel { display: grid; gap: .6rem; margin-bottom: .9rem; padding: clamp(.75rem, 3vw, 1.3rem); background: var(--white); border: 1px solid var(--rule); overflow-wrap: anywhere; }
+.ei-panel label { font-weight: 700; }
+.ei-panel input, .ei-panel textarea { min-width: 0; max-width: 100%; }
+.ei-panel p { color: var(--muted); font-size: .82rem; }
+#ei-decoder-status:empty { display: none; }
+.ei-panel textarea { padding: .55rem; border: 1px solid var(--rule); border-radius: 0; color: var(--ink); background: var(--paper); font-family: var(--mono); resize: vertical; }
+.ei-panel button:disabled { opacity: .55; cursor: default; }
 .instrument-tools { border-top: 1px solid var(--rule); }
 .tool-section { border-bottom: 1px solid var(--rule); padding: .8rem 0 .95rem; }
 .tool-section h2 { display: inline; font-size: 1.75rem; letter-spacing: -.05em; }

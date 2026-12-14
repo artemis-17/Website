@@ -1,4 +1,5 @@
 import { colorFor, groups, paletteStops } from './typewriter-palettes.js';
+import { attachEIText, decodeEIImage, eiInk, eiName, eiStops } from './typewriter-ei.js';
 
 const defaults = {
   text: 'Color is a form of handwriting.\n\n  Each letter leaves a trace.\n  Each space lets it breathe.',
@@ -16,6 +17,13 @@ const customCharacter = document.getElementById('custom-character');
 const customColor = document.getElementById('custom-color');
 const exportButton = document.getElementById('export');
 const exportStatus = document.getElementById('export-status');
+const paletteControl = document.getElementById('palette');
+const decodeButton = document.getElementById('ei-decode');
+const decodePanel = document.getElementById('ei-decode-panel');
+const imageInput = document.getElementById('ei-image');
+const decodedText = document.getElementById('ei-result');
+const decodeStatus = document.getElementById('ei-decoder-status');
+const copyButton = document.getElementById('ei-copy');
 const settings = [...document.querySelectorAll('[data-setting]')];
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const state = { ...defaults };
@@ -30,9 +38,14 @@ try {
   // A blocked storage area must not prevent composing or exporting.
 }
 if (!['colors', 'text'].includes(state.view)) state.view = defaults.view;
+if (state.palette === eiName) state.palette = defaults.palette;
+let publicPalette = state.palette;
+let publicView = state.view;
+let decodeOpen = false;
+let decodeRequest = 0;
 
 function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* Private browsing or full storage. */ }
+  try { localStorage.setItem(storageKey, JSON.stringify({ ...state, palette: publicPalette, view: publicView })); } catch { /* Private browsing or full storage. */ }
 }
 
 function setControl(control) {
@@ -47,7 +60,7 @@ function setControl(control) {
   if (control.type === 'range') document.querySelector(`output[for="${control.id}"]`).value = `${state[key]} px`;
 }
 
-const ink = character => colorFor(character, state.palette, state.custom);
+const ink = character => state.palette === eiName ? eiInk(character).ink : colorFor(character, state.palette, state.custom);
 const selectedCharacter = () => [...segmenter.segment(customCharacter.value.trim())][0]?.segment.normalize('NFC');
 
 function refreshPalette() {
@@ -55,13 +68,14 @@ function refreshPalette() {
   document.getElementById('custom-ink').hidden = !custom;
   customColor.disabled = !selectedCharacter();
   if (selectedCharacter()) customColor.value = ink(selectedCharacter());
-  const colors = custom ? [...'aemrx!?490'].map(ink) : paletteStops(state.palette);
+  const colors = state.palette === eiName ? eiStops : custom ? [...'aemrx!?490'].map(ink) : paletteStops(state.palette);
   document.getElementById('palette-strip').replaceChildren(...colors.map(color => {
     const sample = document.createElement('span');
     sample.style.backgroundColor = color;
     return sample;
   }));
-  legend.replaceChildren(...Object.entries(groups).map(([name, characters]) => {
+  const legendGroups = state.palette === eiName ? { ...groups, Uppercase: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'] } : groups;
+  legend.replaceChildren(...Object.entries(legendGroups).map(([name, characters]) => {
     const group = document.createElement('section');
     group.className = 'legend-group';
     const heading = document.createElement('h3');
@@ -127,6 +141,15 @@ function paperInk() {
 }
 
 function refreshPaper() {
+  const hasDecoder = state.palette === eiName;
+  if (!hasDecoder) decodeOpen = false;
+  decodeButton.hidden = !hasDecoder;
+  decodeButton.setAttribute('aria-pressed', String(decodeOpen));
+  decodePanel.hidden = !decodeOpen;
+  paper.hidden = decodeOpen;
+  document.querySelector('.paper-caption').hidden = decodeOpen;
+  document.querySelector('.paper-actions').hidden = decodeOpen;
+  if (decodeOpen) exportStatus.textContent = '';
   const variables = {
     sheet: state.background, 'paper-ink': paperInk(), alignment: state.align,
     size: `${state.size}px`, tracking: `${state.tracking}px`,
@@ -136,7 +159,7 @@ function refreshPaper() {
   editor.classList.toggle('color-view', state.view === 'colors');
   artwork.hidden = state.view === 'text';
   document.querySelectorAll('[data-view]').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.view === state.view));
+    button.setAttribute('aria-pressed', String(!decodeOpen && button.dataset.view === state.view));
   });
 }
 
@@ -183,6 +206,16 @@ function draw(context, layout, mode) {
   for (const mark of layout.marks) {
     if (mode === 'text') {
       context.fillText(mark.character, mark.x, mark.middle);
+    } else if (state.palette === eiName) {
+      const color = eiInk(mark.character);
+      const inset = Math.min(.75, mark.width * .22);
+      const edgeHeight = Math.min(mark.height * .25, Math.max(2, mark.height * .12));
+      const width = mark.width - 2 * inset;
+      const x = mark.x + inset;
+      context.fillStyle = color.ink;
+      context.fillRect(x, mark.y, width, mark.height);
+      context.fillStyle = color.edge;
+      context.fillRect(x, mark.y + mark.height - edgeHeight, width, edgeHeight);
     } else {
       if (!colors.has(mark.character)) colors.set(mark.character, ink(mark.character));
       context.fillStyle = colors.get(mark.character);
@@ -192,6 +225,7 @@ function draw(context, layout, mode) {
 }
 
 function render() {
+  if (decodeOpen) return;
   const layout = measure();
   count.value = `${layout.characters} ${layout.characters === 1 ? 'character' : 'characters'}`;
   if (state.view === 'text' || !layout.width) return;
@@ -218,18 +252,71 @@ function update() {
 for (const control of settings) {
   setControl(control);
   control.addEventListener('input', () => {
+    const wasEI = state.palette === eiName;
     state[control.dataset.setting] = control.type === 'checkbox' ? control.checked : control.type === 'range' ? control.valueAsNumber : control.value;
     setControl(control);
-    if (control.id === 'palette') refreshPalette();
+    if (control.id === 'palette') {
+      if (state.palette !== eiName) {
+        publicPalette = state.palette;
+        if (wasEI) state.view = publicView;
+      }
+      refreshPalette();
+    }
     refreshPaper();
     update();
   });
 }
+publicPalette = state.palette;
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+  decodeOpen = false;
   state.view = button.dataset.view;
+  if (state.palette !== eiName) publicView = state.view;
   refreshPaper();
   update();
 }));
+document.getElementById('ei-unlock').addEventListener('click', event => {
+  event.currentTarget.hidden = true;
+  paletteControl.add(new Option(eiName, eiName));
+  paletteControl.value = eiName;
+  state.view = 'colors';
+  paletteControl.dispatchEvent(new Event('input'));
+  paletteControl.focus({ preventScroll: true });
+}, { once: true });
+decodeButton.addEventListener('click', () => {
+  if (state.palette !== eiName) return;
+  decodeOpen = true;
+  refreshPaper();
+  imageInput.focus();
+});
+imageInput.addEventListener('change', async () => {
+  const file = imageInput.files[0];
+  if (!file || state.palette !== eiName) return;
+  const request = ++decodeRequest;
+  decodedText.value = '';
+  copyButton.disabled = true;
+  decodeStatus.textContent = 'Reading image…';
+  try {
+    const result = await decodeEIImage(file);
+    if (request !== decodeRequest) return;
+    decodedText.value = result.text;
+    copyButton.disabled = !result.text;
+    decodeStatus.textContent = result.exact ? 'Recovered the original text.' : 'Recovered visible blocks. Check spacing and line breaks against the image.';
+  } catch (error) {
+    if (request === decodeRequest) decodeStatus.textContent = error.message;
+  } finally {
+    if (request === decodeRequest) imageInput.value = '';
+  }
+});
+copyButton.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(decodedText.value);
+    decodeStatus.textContent = 'Copied.';
+  } catch {
+    decodedText.focus();
+    decodedText.select();
+    decodeStatus.textContent = 'Text selected. Use your device’s copy command.';
+  }
+});
 editor.addEventListener('input', () => { state.text = editor.value; update(); });
 document.getElementById('clear-page').addEventListener('click', () => {
   editor.focus();
@@ -255,6 +342,7 @@ function exportBounds(layout) {
 }
 
 exportButton.addEventListener('click', async () => {
+  if (decodeOpen) return;
   exportStatus.textContent = '';
   exportButton.disabled = true;
   try {
@@ -277,8 +365,10 @@ exportButton.addEventListener('click', async () => {
     context.scale(scale, scale);
     context.translate(-bounds.x, -bounds.y);
     draw(context, layout, state.view);
-    const blob = await new Promise(resolve => image.toBlob(resolve, 'image/png'));
+    const originalText = state.palette === eiName && state.view === 'colors' ? state.text : null;
+    let blob = await new Promise(resolve => image.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('The PNG could not be created. Try a lower resolution.');
+    if (originalText !== null) blob = await attachEIText(blob, originalText);
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
