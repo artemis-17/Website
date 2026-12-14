@@ -3,26 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="only light">
-  <meta name="theme-color" content="#faf9f5">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1120">
   <meta name="description" content="An interactive 3D laboratory for spacecraft relative motion in the RTN frame, with Hill–Clohessy–Wiltshire and nonlinear two-body models.">
   <title>Relative Orbit Visualizer | Ethan Z. Olson</title>
   <link rel="icon" href="icons8-satellite-48.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="orbit.css">
+  <link rel="stylesheet" href="orbit-theme.css">
   <script type="module" src="orbit.js"></script>
 </head>
 <body class="orbit">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header shell">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Ethan Z. Olson</a>
-    <nav class="nav" aria-label="Main navigation">
-      <a href="index.html">Home</a>
-      <a href="side-projects.html" aria-current="location">Side Projects</a>
-    </nav>
+  <header class="project-header shell">
+    <a href="index.html#side-projects" class="project-back"><span aria-hidden="true">&lt; </span>Side projects</a>
+    <nav aria-label="Other side project"><a href="typewriter.html">Chromatic Typewriter <span aria-hidden="true">↗</span></a></nav>
   </header>
   <main id="main" class="shell">
-    <nav class="project-nav" aria-label="Side projects"><a href="side-projects.html">All projects</a><a href="typewriter.html">Chromatic Typewriter</a><a href="orbit.html" aria-current="page">Orbit Visualizer</a></nav>
     <section class="project-heading tool-heading"><h1>Relative Orbit Visualizer</h1><p>Follow a formation around Earth, from the chief spacecraft’s point of view.</p></section>
     <section class="orbit-lab" aria-label="Orbit simulation">
       <div class="orbit-top">
@@ -102,6 +99,5 @@
     </details>
 
   </main>
-  <footer class="footer shell"><span>Ethan Z. Olson</span><div><a href="mailto:olson7@arizona.edu">Email</a><a href="https://www.linkedin.com/in/ethan-z-olson-353345222/">LinkedIn</a><a href="https://github.com/artemis-17">GitHub</a></div></footer>
 </body>
 </html>

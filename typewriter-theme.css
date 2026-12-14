@@ -1,0 +1,42 @@
+:root:has(.typewriter) {
+  color-scheme: only light;
+  --paper: #e5e0ef;
+  --ink: #241946;
+  --muted: #4f4468;
+  --accent: #38258c;
+  --rule: #8c82a7;
+  --faint: #d4cedf;
+  --white: #fffdfa;
+  --display: 'Trebuchet MS', Verdana, sans-serif;
+  --body: Verdana, Geneva, sans-serif;
+  --mono: 'Courier New', monospace;
+}
+.typewriter .shell { width: min(72rem, 100% - 1.6rem); }
+.typewriter .project-header { border: 2px outset #eee8f8; background: #d6cfea; }
+.typewriter .project-header a { text-decoration: underline; color: #2d1b83; }
+.typewriter .project-back { font-weight: bold; }
+.typewriter .project-heading { margin-block: .75rem 1rem; padding: 0 0 .7rem; border: 1px solid #8c82a7; background: #eae5f1; }
+.typewriter .project-heading h1 { padding: .42rem clamp(.55rem, 2vw, 1rem); font-weight: 700; font-size: clamp(1.55rem, 4vw, 3.8rem); letter-spacing: -.045em; background: #372373; color: #fff5df; }
+.typewriter .project-heading p { margin: .58rem clamp(.55rem, 2vw, 1rem) 0; font-size: .88rem; }
+.typewriter .instrument { column-gap: clamp(.75rem, 2.2vw, 1.55rem); }
+.typewriter .workspace, .typewriter .instrument-tools { border: 2px outset #f0ebf7; }
+.typewriter .instrument-tools { background: #eae5f1; padding-inline: .65rem; }
+.typewriter .tool-section { border-bottom: 1px dotted #8c82a7; }
+.typewriter .tool-section:last-child { border-bottom: 0; }
+.typewriter .tool-section h2 { font: bold .93rem/1.2 var(--body); letter-spacing: 0; }
+.typewriter .tool-section summary { text-decoration: underline; text-underline-offset: .15em; }
+.typewriter .paper-toolbar { gap: .18rem; }
+.typewriter .paper-toolbar button,
+.typewriter .tool-section select,
+.typewriter .tool-section input[type='color'],
+.typewriter .custom-ink input[type='text'] { border: 2px outset #f2edf8; background: #e6e0ef; }
+.typewriter .paper-toolbar button { min-height: 2rem; padding-inline: .43rem; }
+.typewriter .paper-toolbar button[aria-pressed='true'] { border-style: inset; box-shadow: none; color: #28116e; background: #c8bce0; }
+.typewriter .paper-toolbar button:active { border-style: inset; }
+.typewriter .paper-toolbar .export-button { background: #372373; color: #fff5df; }
+.typewriter .paper-toolbar .export-button:hover { background: #48308e; }
+.typewriter .composition-paper { box-shadow: 0 0 0 1px #8c82a7; }
+.typewriter .paper-caption { font-weight: bold; }
+@media (max-width: 380px) {
+  .typewriter .paper-toolbar button { padding-inline: .28rem; }
+}

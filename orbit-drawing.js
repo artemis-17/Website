@@ -1,6 +1,7 @@
 import { cross, dot, add, scale, norm } from './orbit-physics.js';
 
-export const deputyColors = ['#9a442e', '#275e59', '#34466d', '#705474'];
+export const deputyColors = ['#ffb77e', '#75e1d1', '#b2b4ff', '#eaa0cf'];
+export const chiefColor = '#e5eeff';
 export const deputyName = index => String.fromCharCode(65 + index);
 export const freshCamera = () => ({ yaw: -.87, pitch: .68, zoom: 1, view: 'oblique', projection: 'orthographic' });
 
@@ -41,7 +42,7 @@ function axis(context, project, vector, extent, label, width, height) {
   const tip = project(scale(vector, extent));
   const origin = project([0, 0, 0]);
   if (Math.hypot(tip[0] - origin[0], tip[1] - origin[1]) < 7) return;
-  context.strokeStyle = '#828a80';
+  context.strokeStyle = '#607392';
   context.lineWidth = 1;
   context.setLineDash([2, 4]);
   stroke(context, [project(scale(vector, -extent * .42)), origin]);
@@ -51,11 +52,11 @@ function axis(context, project, vector, extent, label, width, height) {
     const point = project(scale(vector, extent * i / 5));
     context.beginPath();
     context.arc(point[0], point[1], 1.35, 0, Math.PI * 2);
-    context.fillStyle = '#828a80';
+    context.fillStyle = '#6e83a4';
     context.fill();
   }
   if (tip[0] > 8 && tip[0] < width - 13 && tip[1] > 14 && tip[1] < height - 14) {
-    context.fillStyle = '#424b42';
+    context.fillStyle = '#c0d1ed';
     context.fillText(label, tip[0] + 5, tip[1] - 5);
   }
 }
@@ -80,9 +81,19 @@ export function drawScene(context, width, height, scene) {
     return [width * .5 + dot(point, horizontal) * fit * lens,
       height * .51 - dot(point, vertical) * fit * lens, z];
   };
-  const field = '#e9ece4';
+  const field = '#101a2d';
   context.fillStyle = field;
   context.fillRect(0, 0, width, height);
+  // A fixed star field stays still while the chief-centered frame turns.
+  context.fillStyle = '#acbfdc';
+  for (let i = 1; i <= 38; i++) {
+    const x = width * ((i * 137.508) % 100) / 100;
+    const y = height * ((i * i * 17.73) % 100) / 100;
+    context.globalAlpha = i % 7 === 0 ? .36 : .19;
+    const size = i % 7 === 0 ? 1.65 : 1;
+    context.fillRect(x, y, size, size);
+  }
+  context.globalAlpha = 1;
   context.lineCap = 'round';
   context.lineJoin = 'round';
   context.font = '11px Consolas, monospace';
@@ -120,7 +131,7 @@ export function drawScene(context, width, height, scene) {
   markers.sort((a, b) => a.point[2] - b.point[2]);
   for (const { point, index, model, state } of markers) {
     const [x, y] = point;
-    const color = deputyColors[index] ?? '#353c36';
+    const color = deputyColors[index] ?? chiefColor;
     context.strokeStyle = color;
     context.fillStyle = model ? field : color;
     context.lineWidth = 1.3;
@@ -143,14 +154,14 @@ export function drawScene(context, width, height, scene) {
     }
   }
   if (options.scale !== false) {
-    context.fillStyle = '#424b42';
+    context.fillStyle = '#c0d1ed';
     context.fillText('CHIEF-CENTERED RTN', 16, 23);
     if (camera.projection === 'orthographic') {
       const target = Math.max(.01, Math.min(width * .19, 72) / fit);
       const power = 10 ** Math.floor(Math.log10(target));
       const step = [1, 2, 5].filter(candidate => candidate <= target / power).at(-1) * power;
       const x = width - 17;
-      context.strokeStyle = '#424b42';
+      context.strokeStyle = '#c0d1ed';
       context.lineWidth = 1;
       stroke(context, [[x - step * fit, height - 23], [x, height - 23]]);
       context.textAlign = 'right';
@@ -171,10 +182,10 @@ export function drawHistory(context, width, height, tracks, ratio) {
   const bottom = top + plotHeight;
   context.clearRect(0, 0, width, height);
   context.font = '11px Consolas, monospace';
-  context.fillStyle = '#625e56';
+  context.fillStyle = '#b2c1dd';
   context.fillText(`${ceiling} km`, 1, top + 3);
   context.fillText('0 km', 1, bottom + 4);
-  context.strokeStyle = '#d6d1c8';
+  context.strokeStyle = '#607392';
   context.lineWidth = 1;
   stroke(context, [[left, top], [left, bottom], [left + plotWidth, bottom]]);
   distances.forEach((values, index) => {
@@ -182,7 +193,7 @@ export function drawHistory(context, width, height, tracks, ratio) {
     stroke(context, values.map((value, point) => [left + point / (values.length - 1) * plotWidth, bottom - value / ceiling * plotHeight]));
   });
   const marker = left + ratio * plotWidth;
-  context.strokeStyle = '#625e56';
+  context.strokeStyle = '#91aacd';
   context.setLineDash([3, 3]);
   stroke(context, [[marker, top], [marker, bottom]]);
   context.setLineDash([]);

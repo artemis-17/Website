@@ -1,5 +1,5 @@
 import { createDynamics, chiefOrbit, presetStates, norm, sub, TURN } from './orbit-physics.js';
-import { deputyColors, deputyName, drawScene, drawHistory, freshCamera, sizeCanvas } from './orbit-drawing.js';
+import { chiefColor, deputyColors, deputyName, drawScene, drawHistory, freshCamera, sizeCanvas } from './orbit-drawing.js';
 
 const element = id => document.getElementById(id);
 const canvas = element('orbit-canvas');
@@ -133,7 +133,7 @@ function refreshLegend() {
   const items = labels.map((text, index) => {
     const item = document.createElement('span');
     const marker = document.createElement('i');
-    marker.style.setProperty('--marker', deputyColors[index - 1] ?? '#353c36');
+    marker.style.setProperty('--marker', deputyColors[index - 1] ?? chiefColor);
     marker.classList.toggle('chief-marker', index === 0);
     item.append(marker, text);
     return item;

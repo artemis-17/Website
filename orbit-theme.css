@@ -1,0 +1,23 @@
+:root:has(.orbit) {
+  color-scheme: dark;
+  --paper: #0b1120;
+  --ink: #e5eeff;
+  --muted: #b2c1dd;
+  --accent: #9fdbea;
+  --rule: #354460;
+  --faint: #141e32;
+  --white: #121d32;
+  --display: 'Trebuchet MS', system-ui, sans-serif;
+  --mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+}
+.orbit .project-header { border-inline: 0; border-top: 0; padding-inline: 0; }
+.orbit .project-header a { font-family: var(--mono); }
+.orbit .project-back { color: #a6dcec; }
+.orbit .project-heading h1 { font-weight: 700; font-size: clamp(1.85rem, 5.35vw, 5rem); letter-spacing: -.062em; }
+.orbit .project-heading p { color: var(--muted); }
+.orbit .orbit-scene { background: #101a2d; border: 1px solid #354460; }
+.orbit .camera-help { color: #b2c1dd; }
+.orbit .primary-link { background: #9bdbea; color: #0b1120; border-color: #9bdbea; }
+.orbit .primary-link:hover { background: #c0ebf7; }
+.orbit .state-data h2 { font: 600 clamp(1.15rem, 2.5vw, 1.65rem)/1.2 var(--display); letter-spacing: -.025em; }
+.orbit .state-table td, .orbit .orbit-readout { font-variant-numeric: tabular-nums; }
