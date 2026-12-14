@@ -1,7 +1,9 @@
-# Ethan Z. Olson — research portfolio
+# Ethan Z. Olson | Research portfolio
 
-Static website for GitHub Pages. Open `index.html` or serve this directory locally with `python -m http.server`.
+This is a static GitHub Pages site. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/`. The site uses native HTML, CSS, and JavaScript. There is no build step or package installation.
 
-The homepage uses a self-contained Canvas renderer for an interactive, bounded Hill–Clohessy–Wiltshire relative orbit. Visitors can change radial and cross-track amplitudes, spacecraft phase spacing, and orbital phase, or play the orbit. The chief is assumed to be in a circular 500 km Earth orbit; the visualization uses the linearized, unforced two-body equations and is not a flight design tool. The physics runs directly in the browser from `index.html` without a build step, server, external JavaScript package, or generated imagery. Figures on the research page are cropped from Ethan Z. Olson's 2026 master's thesis and retain figure numbers and captions.
-
-Publication URLs for the AAS/thesis, IFAC, and MECC items still need verified public records. Search the HTML for `TODO:` to replace their labeled placeholders. The IEEE Control Systems Letters item links to its DOI. The thesis PDF is intentionally not hosted here.
+- `index.html` includes an interactive Hill–Clohessy–Wiltshire relative orbit. The chief is assumed to be in a circular 500 km Earth orbit. The simulation uses linearized, unforced two-body equations and is for illustration.
+- `projects.html` contains the master’s thesis overview, original figures and captions, and the inspection mission video. The thesis PDF is intentionally not hosted here.
+- `publications.html` lists papers and conference presentations. The IEEE Control Systems Letters paper links to its DOI. The AAS/thesis, IFAC, and MECC entries are listed by title and venue.
+- `resume.html` covers research experience and education.
+- `typewriter.html` turns typed characters into proportional color blocks. It uses a native textarea, a CSS text measurement layer, and Canvas. Compositions and settings stay in browser storage under `chromatic-typewriter-v1`. PNG export uses the active view, the current sheet’s wrapping, and the selected crop, background, and resolution. The starting specimen is editable and can be cleared and restored with the editor’s undo shortcut.

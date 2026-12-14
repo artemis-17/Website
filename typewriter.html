@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f0e6">
+  <meta name="description" content="A browser-based typewriter that sets your words in color and exports them as PNG artwork.">
+  <title>Chromatic Typewriter | Ethan Z. Olson</title>
+  <link rel="icon" href="icons8-satellite-48.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="typewriter.css">
+  <script type="module" src="typewriter.js"></script>
+</head>
+<body class="typewriter">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Ethan Z. Olson</a>
+    <nav class="nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="projects.html">Research</a>
+        <a href="publications.html">Publications</a>
+        <a href="resume.html">About</a>
+        <a href="typewriter.html" aria-current="page">Chromatic Typewriter</a>
+    </nav>
+  </header>
+  <main id="main" class="shell">
+    <section class="type-heading">
+      <h1>Chromatic <em>Typewriter.</em></h1>
+      <p>Type a line. Watch it turn into color.</p>
+    </section>
+    <div class="instrument">
+      <section class="workspace" aria-label="Composition">
+        <div class="paper-toolbar">
+          <div class="view-controls" role="group" aria-label="Composition view"><button type="button" data-view="colors" aria-pressed="true">Color</button><button type="button" data-view="text" aria-pressed="false">Text</button></div>
+          <div class="paper-actions"><button type="button" id="clear-page">Clear page</button><button class="primary-link export-button" id="export" type="button">Export PNG <span aria-hidden="true">↓</span></button></div>
+        </div>
+        <p id="export-status" class="export-status" role="status"></p>
+        <div id="paper" class="composition-paper">
+          <div id="mirror" class="composition-text measure" aria-hidden="true"></div>
+          <textarea id="composition" class="composition-text" aria-label="Composition text" aria-describedby="typing-help" placeholder="Start typing…" spellcheck="false" autocapitalize="off" autocomplete="off" dir="auto"></textarea>
+          <canvas id="artwork" aria-hidden="true"></canvas>
+        </div>
+        <div class="paper-caption"><span id="typing-help">Type or paste on the sheet. Drafts stay in this browser.</span><output id="character-count" aria-live="off"></output></div>
+      </section>
+      <aside class="instrument-tools" aria-label="Typewriter settings">
+        <section class="tool-section">
+          <h2>Ink</h2>
+          <label class="control-line" for="palette">Palette <select id="palette" data-setting="palette"><option>Cloud</option><option>Sunset</option><option>Forest</option><option>Pastel</option><option>Ocean</option><option>Rainbow</option><option>Custom</option></select></label>
+          <div id="palette-strip" class="palette-strip" aria-hidden="true"></div>
+          <div id="custom-ink" class="custom-ink" hidden><label for="custom-character">Character <input id="custom-character" type="text" value="a" autocomplete="off" spellcheck="false"></label><label for="custom-color">Ink <input id="custom-color" type="color"></label></div>
+          <details class="legend"><summary>Color legend</summary><div id="legend-groups"></div></details>
+        </section>
+        <details class="tool-section typography" open>
+          <summary><h2>Typesetting</h2></summary>
+          <label class="slider-line" for="size">Character size <output for="size"></output><input type="range" id="size" data-setting="size" min="10" max="72" step="1"></label>
+          <label class="slider-line" for="tracking">Character spacing <output for="tracking"></output><input type="range" id="tracking" data-setting="tracking" min="0" max="12" step="0.5"></label>
+          <label class="slider-line" for="leading">Line spacing <output for="leading"></output><input type="range" id="leading" data-setting="leading" min="0" max="32" step="1"></label>
+          <label class="slider-line" for="margin">Page margin <output for="margin"></output><input type="range" id="margin" data-setting="margin" min="0" max="72" step="1"></label>
+          <label class="control-line" for="align">Alignment <select id="align" data-setting="align"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+          <label class="control-line" for="background">Paper color <input id="background" data-setting="background" type="color"></label>
+        </details>
+        <section class="tool-section export-controls">
+          <h2>PNG settings</h2>
+          <div class="export-fields"><label for="scale">Resolution<select id="scale" data-setting="scale"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><label for="crop">Area<select id="crop" data-setting="crop"><option value="page">Entire page</option><option value="tight">Tight crop</option></select></label></div>
+          <label class="checkbox-line"><input type="checkbox" id="transparent" data-setting="transparent"> Transparent background</label>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <footer class="footer shell">
+    <span>© 2026 Ethan Z. Olson</span>
+    <div><a href="mailto:olson7@arizona.edu">Email ↗</a><a href="https://www.linkedin.com/in/ethan-z-olson-353345222/">LinkedIn ↗</a><a href="https://github.com/artemis-17">GitHub ↗</a></div>
+  </footer>
+</body>
+</html>

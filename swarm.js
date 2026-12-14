@@ -19,13 +19,13 @@ if (scene && canvas) {
     period: document.getElementById('orbit-period')
   };
   const playButton = document.getElementById('orbit-play');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const muEarth = 398600.4418; // km^3/s^2
   const chiefRadius = 6378.137 + 500; // Earth equatorial radius + illustrative chief altitude, km
   const meanMotion = Math.sqrt(muEarth / chiefRadius ** 3); // rad/s
   const periodMinutes = 2 * Math.PI / meanMotion / 60;
   outputs.period.textContent = `PERIOD ${periodMinutes.toFixed(1)} MIN`;
   let width = 1, height = 1, dpr = 1, playing = false, lastFrame = 0, phaseFloat = Number(inputs.phase.value);
+  let frame = 0;
 
   // A bounded, unforced solution to the linear Hill–Clohessy–Wiltshire equations.
   // x: radial, y: along-track, z: cross-track. All three deputies share this
@@ -49,12 +49,14 @@ if (scene && canvas) {
   }
   Object.values(inputs).forEach(input => input.addEventListener('input', () => {
     if (input === inputs.phase) phaseFloat = Number(input.value);
-    updateReadouts(state());
+    requestRender();
   }));
   playButton.addEventListener('click', () => {
     playing = !playing;
+    lastFrame = 0;
     playButton.textContent = playing ? '❚❚ PAUSE' : '▶ PLAY';
     playButton.setAttribute('aria-pressed', String(playing));
+    requestRender();
   });
   function resize() {
     const bounds = scene.getBoundingClientRect();
@@ -63,6 +65,7 @@ if (scene && canvas) {
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
+    requestRender();
   }
   function line(a, b, color, lineWidth = 1) {
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
@@ -82,7 +85,7 @@ if (scene && canvas) {
     return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   }
   function vehicle(x, y, label, featured = false) {
-    const body = featured ? '#e6edec' : '#c2cdcf';
+    const body = featured ? '#fadc98' : '#e1e8ff';
     polygon([[x-7,y-8],[x+5,y-10],[x+9,y+6],[x-4,y+8]], body, '#f3f6f5');
     polygon([[x+5,y-10],[x+11,y-6],[x+14,y+10],[x+9,y+6]], '#5d6b70');
     polygon([[x-7,y-8],[x-15,y-5],[x-13,y+9],[x-4,y+8]], '#303b40');
@@ -95,9 +98,10 @@ if (scene && canvas) {
     text(label, x+16, y-17, '#f2f5f4', 10);
   }
   function render(now) {
+    frame = 0;
     const elapsed = lastFrame ? Math.min(100, now - lastFrame) : 0;
     lastFrame = now;
-    if (playing && !reducedMotion.matches) {
+    if (playing) {
       phaseFloat = (phaseFloat + elapsed * 360 / 6000) % 360;
       inputs.phase.value = String(Math.round(phaseFloat));
     }
@@ -117,8 +121,8 @@ if (scene && canvas) {
       const [x,y,z] = point;
       return [origin[0]+scale*(.43*x+.78*y),origin[1]+scale*(.5*x-.1*y-.83*z)];
     }
-    for(let i=0;i<=10;i++) line([i*width/10,0],[i*width/10,height],'#263136',.6);
-    for(let i=0;i<=8;i++) line([0,i*height/8],[width,i*height/8],'#263136',.6);
+    for(let i=0;i<=10;i++) line([i*width/10,0],[i*width/10,height],'#5367b6',.5);
+    for(let i=0;i<=8;i++) line([0,i*height/8],[width,i*height/8],'#5367b6',.5);
     const axes = [
       {point:[16,0,0],name:'X / RADIAL'},
       {point:[0,27,0],name:'Y / ALONG-TRACK'},
@@ -126,17 +130,18 @@ if (scene && canvas) {
     ];
     axes.forEach(axis => {
       const end = project(axis.point);
-      line(origin,end,'#66767b',1);
-      text(axis.name,end[0]+5,end[1]-5,'#899a9e',8);
+      line(origin,end,'#91a7f4',1);
+      ctx.font = '8px ui-monospace, Consolas, monospace';
+      text(axis.name,Math.min(end[0]+5, width - ctx.measureText(axis.name).width - 8),end[1]-5,'#cdd8ff',8);
     });
     ctx.beginPath();
     for(let i=0;i<=240;i++) {
       const screen = project(position(i*Math.PI*2/240,values.A,values.B));
       if(i===0) ctx.moveTo(screen[0],screen[1]); else ctx.lineTo(screen[0],screen[1]);
     }
-    ctx.strokeStyle='#aab8bb';ctx.lineWidth=1.3;ctx.stroke();
+    ctx.strokeStyle='#fadc98';ctx.lineWidth=1.5;ctx.stroke();
     ctx.setLineDash([4,6]);
-    [[0,1],[1,2],[0,2]].forEach(([a,b]) => line(project(deputies[a]),project(deputies[b]),'#78888d',.85));
+    [[0,1],[1,2],[0,2]].forEach(([a,b]) => line(project(deputies[a]),project(deputies[b]),'#a9baff',.85));
     ctx.setLineDash([]);
     ctx.beginPath();ctx.arc(origin[0],origin[1],17,0,Math.PI*2);
     ctx.strokeStyle='#9caeb1';ctx.lineWidth=.8;ctx.stroke();
@@ -147,8 +152,11 @@ if (scene && canvas) {
       const [x,y] = project(point);
       vehicle(x,y,`S${i+1}`,i===0);
     });
-    requestAnimationFrame(render);
+    if (playing) requestRender();
+  }
+  function requestRender() {
+    if (!frame) frame = requestAnimationFrame(render);
   }
   new ResizeObserver(resize).observe(scene);
-  resize(); updateReadouts(state()); requestAnimationFrame(render);
+  resize();
 }
