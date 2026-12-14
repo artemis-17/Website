@@ -3,12 +3,13 @@ import { eiColors } from './typewriter-ei-colors.js';
 export const eiName = 'E+I';
 const reference = ['#740a13', '#e3d3ad', '#f4efe0', '#b0c4d5'];
 const markers = ['#4c1823', '#9d6535', '#c5b589', '#3c5d73'];
+const alternateMarkers = ['#380b20', '#925b22', '#d9c28c', '#2b5266'];
 export const eiStops = ['#740a13', '#ae493d', '#ce8953', '#c79d6a', '#e3d3ad', '#f4efe0', '#74876b', '#87a49c', '#b0c4d5', '#506f9b', '#956b80', '#b68fa4'];
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
-const pngKeyword = encoder.encode('ChromaticTypewriter-E+I-v1');
+const pngKeyword = encoder.encode('ChromaticTypewriter-E+I-v2');
 const pngTextType = 0x69545874; // iTXt
 const pngEndType = 0x49454e44; // IEND
 const maxPayload = 4_000_000;
@@ -17,32 +18,11 @@ const toRGB = hex => hex.slice(1).match(/../g).map(part => parseInt(part, 16));
 const rgbKey = (r, g, b) => (r << 16) | (g << 8) | b;
 const distance = (a, b) => a.reduce((total, channel, index) => total + (channel - b[index]) ** 2, 0);
 
-const alphabets = [
-  [...'abcdefghijklmnopqrstuvwxyz'],
-  Array.from({ length: 94 }, (_, i) => String.fromCharCode(i + 33)).filter(character => !/[a-z0-9]/i.test(character)),
-  [...'0123456789', unknown],
-  [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
-];
-
-function makeLegacyInks(characters, group) {
-  const base = toRGB(reference[group]);
-  // Keep the original codebook for screenshots of E+I artwork made before
-  // the palette was broadened.
-  const axes = base.map(channel => {
-    const start = channel < 10 ? channel : channel > 235 ? channel - 30 : channel - 10;
-    return [start, start + 10, start + 20, start + 30];
-  });
-  const shades = axes[0].flatMap(r => axes[1].flatMap(g => axes[2].map(b => [r, g, b])));
-  shades.sort((a, b) => distance(a, base) - distance(b, base));
-  return characters.map((character, index) => ({ character, group, rgb: shades[index + 1] }));
-}
-
-const legacyInks = alphabets.flatMap(makeLegacyInks);
 const anchors = reference.map(toRGB);
 const inks = eiColors.map((ink, index) => {
   const rgb = toRGB(ink);
   const group = anchors.reduce((nearest, anchor, candidate) => distance(anchor, rgb) < distance(anchors[nearest], rgb) ? candidate : nearest, 0);
-  return { character: index === eiColors.length - 1 ? unknown : String.fromCharCode(33 + index), group, rgb, ink, edge: markers[group] };
+  return { character: index === eiColors.length - 1 ? unknown : String.fromCharCode(33 + index), group, rgb, ink, edge: markers[group], alternateEdge: alternateMarkers[group] };
 });
 const byCharacter = new Map(inks.map(ink => [ink.character, ink]));
 export const eiInk = character => byCharacter.get(character) ?? byCharacter.get(unknown);
@@ -102,9 +82,10 @@ export function readEIText(bytes) {
   return null;
 }
 
-function colorLookup(codebook, edges, radius) {
+function colorLookup() {
   const table = new Map();
-  const colors = [...codebook, ...edges.map(hex => ({ rgb: toRGB(hex) }))];
+  const colors = [...inks, ...[...markers, ...alternateMarkers].map(hex => ({ rgb: toRGB(hex) }))];
+  const radius = 11;
   colors.forEach((entry, index) => {
     const [r, g, b] = entry.rgb;
     for (let dr = -radius; dr <= radius; dr++) for (let dg = -radius; dg <= radius; dg++) for (let db = -radius; db <= radius; db++) {
@@ -118,8 +99,8 @@ function colorLookup(codebook, edges, radius) {
 
 const median = values => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
-function readBlocks({ data, width, height }, codebook, edges, radius) {
-  const lookup = colorLookup(codebook, edges, radius);
+export function readEIBlocks({ data, width, height }) {
+  const lookup = colorLookup();
   const stride = width * 4;
   const colorAt = pixel => data[pixel + 3] >= 205 ? lookup.get(rgbKey(data[pixel], data[pixel + 1], data[pixel + 2])) ?? 0 : 0;
   const rows = [];
@@ -128,19 +109,21 @@ function readBlocks({ data, width, height }, codebook, edges, radius) {
     let found = false;
     for (let x = 0; x < width; x++) {
       const pixel = y * stride + x * 4;
-      const marker = colorAt(pixel) - codebook.length - 1;
-      if (marker < 0 || colorAt(pixel - stride) > codebook.length) continue;
+      const marker = colorAt(pixel) - inks.length - 1;
+      if (marker < 0 || colorAt(pixel - stride) > inks.length) continue;
       // The upper edge may occupy a blended pixel in a saved screenshot.
       const first = colorAt(pixel - stride);
       const second = y >= 2 && !first ? colorAt(pixel - 2 * stride) : 0;
       const match = first || second || (y >= 3 ? colorAt(pixel - 3 * stride) : 0);
-      if (match < 1 || match > codebook.length || codebook[match - 1].group !== marker) continue;
+      if (match < 1 || match > inks.length || inks[match - 1].group !== marker % markers.length) continue;
       if (y < 4 || ![2, 3, 4].some(step => colorAt(pixel - step * stride) === match)) continue;
       if (!found && (!row || y - row.last > 2)) {
         row = { first: y, last: y, codes: new Uint8Array(width) };
         rows.push(row);
       }
-      row.codes[x] = match;
+      // Consecutive copies of one character share their main shade but use
+      // alternate edges, so each touching block remains identifiable.
+      row.codes[x] = match + (marker >= markers.length ? inks.length : 0);
       row.last = y;
       found = true;
     }
@@ -152,8 +135,9 @@ function readBlocks({ data, width, height }, codebook, edges, radius) {
     let start = 0;
     for (let x = 1; x <= codes.length; x++) {
       if (codes[x] === codes[start]) continue;
-      const code = codes[start];
-      if (code) {
+      const run = codes[start];
+      if (run) {
+        const code = (run - 1) % inks.length + 1;
         const middle = Math.floor((start + x - 1) / 2);
         let pixels = 0;
         for (let y = first - 1; y >= 0; y--) {
@@ -162,14 +146,14 @@ function readBlocks({ data, width, height }, codebook, edges, radius) {
         }
         if (pixels >= 3) {
           heights.push(pixels);
-          blocks.push({ start, end: x, character: codebook[code - 1].character });
+          blocks.push({ start, end: x, character: inks[code - 1].character });
         }
       }
       start = x;
     }
     return { y: first, blocks };
   }).filter(line => line.blocks.length);
-  if (!lines.length) return null;
+  if (!lines.length) throw new Error('No E+I blocks from the current palette found. Try a new E+I PNG or a sharp, straight-on crop of its blocks.');
 
   const bodyHeight = median(heights);
   const spaceWidth = Math.max(2, bodyHeight * .36);
@@ -185,12 +169,6 @@ function readBlocks({ data, width, height }, codebook, edges, radius) {
       return ' '.repeat(spaces) + block.character;
     }).join('');
   }).join('');
-}
-
-export function readEIBlocks(image) {
-  const text = readBlocks(image, inks, markers, 11) ?? readBlocks(image, legacyInks, reference, 4);
-  if (text === null) throw new Error('No E+I blocks found. Try an E+I PNG or a sharp, straight-on crop of its blocks.');
-  return text;
 }
 
 export async function decodeEIImage(file) {

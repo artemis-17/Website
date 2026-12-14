@@ -39,29 +39,33 @@ function picture(lines, { includeEdges = true, shift = [0, 0, 0], inkFor = eiInk
   }
   lines.forEach((line, row) => {
     let x = 6;
+    let previous;
+    let alternate = false;
     for (const character of line) {
       if (character === ' ') { x += 7; continue; }
       const style = inkFor(character);
+      alternate = previous === character && !alternate;
+      previous = character;
       const size = character === 'i' || character === '!' ? 4 : 10;
       fill(x, row * 35 + 5, size, 20, style.ink);
-      if (includeEdges) fill(x, row * 35 + 25, size, 3, style.edge);
-      x += size + 2;
+      if (includeEdges) fill(x, row * 35 + 25, size, 3, alternate ? style.alternateEdge : style.edge);
+      x += size;
     }
   });
   return { data, width, height };
 }
 
-test('pixel decoding reads repeated blocks, case, punctuation, spaces and rows', () => {
-  const lines = ['E+I 123!', 'coffee ii', 'Aa'];
+test('pixel decoding reads touching and repeated blocks, case, punctuation, spaces and rows', () => {
+  const lines = ['E+I 123!', 'coffee iii', 'Aa'];
   assert.equal(readEIBlocks(picture(lines)), lines.join('\n'));
   assert.equal(readEIBlocks(picture(lines, { shift: [7, -4, 4] })), lines.join('\n'));
 });
 
 test('the decoder rejects plain color blocks without the E+I edge pattern', () => {
-  assert.throws(() => readEIBlocks(picture(['E+I'], { includeEdges: false })), /No E\+I blocks found/);
+  assert.throws(() => readEIBlocks(picture(['E+I'], { includeEdges: false })), /No E\+I blocks from the current palette/);
 });
 
-test('screenshots from the original E+I palette still decode', () => {
+test('screenshots from the original E+I palette are rejected', () => {
   const original = {
     E: { ink: '#b0ced5', edge: '#b0c4d5' },
     '+': { ink: '#e3c9a3', edge: '#e3d3ad' },
@@ -71,5 +75,5 @@ test('screenshots from the original E+I palette still decode', () => {
     3: { ink: '#f4efea', edge: '#f4efe0' },
     '!': { ink: '#d9d3ad', edge: '#e3d3ad' }
   };
-  assert.equal(readEIBlocks(picture(['E+I 123!'], { inkFor: character => original[character] })), 'E+I 123!');
+  assert.throws(() => readEIBlocks(picture(['E+I 123!'], { inkFor: character => original[character] })), /No E\+I blocks from the current palette/);
 });

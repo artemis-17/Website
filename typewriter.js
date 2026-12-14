@@ -1,5 +1,5 @@
 import { colorFor, groups, paletteStops } from './typewriter-palettes.js';
-import { attachEIText, decodeEIImage, eiInk, eiName, eiStops } from './typewriter-ei.js?v=2';
+import { attachEIText, decodeEIImage, eiInk, eiName, eiStops } from './typewriter-ei.js?v=3';
 
 const defaults = {
   text: 'Color is a form of handwriting.\n\n  Each letter leaves a trace.\n  Each space lets it breathe.',
@@ -196,6 +196,8 @@ function measure() {
 
 function draw(context, layout, mode) {
   const colors = new Map();
+  let previousCharacter;
+  let alternateEdge = false;
   if (mode === 'text') {
     context.font = `${state.size}px ${layout.family}`;
     context.fontKerning = 'none';
@@ -208,14 +210,14 @@ function draw(context, layout, mode) {
       context.fillText(mark.character, mark.x, mark.middle);
     } else if (state.palette === eiName) {
       const color = eiInk(mark.character);
-      const inset = Math.min(.75, mark.width * .22);
       const edgeHeight = Math.min(mark.height * .25, Math.max(2, mark.height * .12));
-      const width = mark.width - 2 * inset;
-      const x = mark.x + inset;
+      const width = mark.width + (state.tracking === 0 ? .2 : 0);
+      alternateEdge = mark.character === previousCharacter && !alternateEdge;
+      previousCharacter = mark.character;
       context.fillStyle = color.ink;
-      context.fillRect(x, mark.y, width, mark.height);
-      context.fillStyle = color.edge;
-      context.fillRect(x, mark.y + mark.height - edgeHeight, width, edgeHeight);
+      context.fillRect(mark.x, mark.y, width, mark.height);
+      context.fillStyle = alternateEdge ? color.alternateEdge : color.edge;
+      context.fillRect(mark.x, mark.y + mark.height - edgeHeight, width, edgeHeight);
     } else {
       if (!colors.has(mark.character)) colors.set(mark.character, ink(mark.character));
       context.fillStyle = colors.get(mark.character);
