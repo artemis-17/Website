@@ -1,5 +1,9 @@
+import { eiColors } from './typewriter-ei-colors.js';
+
 export const eiName = 'E+I';
-export const eiStops = ['#740a13', '#e3d3ad', '#f4efe0', '#b0c4d5'];
+const reference = ['#740a13', '#e3d3ad', '#f4efe0', '#b0c4d5'];
+const markers = ['#4c1823', '#9d6535', '#c5b589', '#3c5d73'];
+export const eiStops = ['#740a13', '#ae493d', '#ce8953', '#c79d6a', '#e3d3ad', '#f4efe0', '#74876b', '#87a49c', '#b0c4d5', '#506f9b', '#956b80', '#b68fa4'];
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -10,7 +14,6 @@ const pngEndType = 0x49454e44; // IEND
 const maxPayload = 4_000_000;
 const unknown = '�';
 const toRGB = hex => hex.slice(1).match(/../g).map(part => parseInt(part, 16));
-const toHex = rgb => '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('');
 const rgbKey = (r, g, b) => (r << 16) | (g << 8) | b;
 const distance = (a, b) => a.reduce((total, channel, index) => total + (channel - b[index]) ** 2, 0);
 
@@ -21,20 +24,26 @@ const alphabets = [
   [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
 ];
 
-function makeInks(characters, group) {
-  const base = toRGB(eiStops[group]);
-  // A ten-level RGB separation keeps neighboring shades distinguishable in
-  // a raster image. The original swatch is reserved for each block's lower edge.
+function makeLegacyInks(characters, group) {
+  const base = toRGB(reference[group]);
+  // Keep the original codebook for screenshots of E+I artwork made before
+  // the palette was broadened.
   const axes = base.map(channel => {
     const start = channel < 10 ? channel : channel > 235 ? channel - 30 : channel - 10;
     return [start, start + 10, start + 20, start + 30];
   });
   const shades = axes[0].flatMap(r => axes[1].flatMap(g => axes[2].map(b => [r, g, b])));
   shades.sort((a, b) => distance(a, base) - distance(b, base));
-  return characters.map((character, index) => ({ character, group, rgb: shades[index + 1], ink: toHex(shades[index + 1]), edge: eiStops[group] }));
+  return characters.map((character, index) => ({ character, group, rgb: shades[index + 1] }));
 }
 
-const inks = alphabets.flatMap(makeInks);
+const legacyInks = alphabets.flatMap(makeLegacyInks);
+const anchors = reference.map(toRGB);
+const inks = eiColors.map((ink, index) => {
+  const rgb = toRGB(ink);
+  const group = anchors.reduce((nearest, anchor, candidate) => distance(anchor, rgb) < distance(anchors[nearest], rgb) ? candidate : nearest, 0);
+  return { character: index === eiColors.length - 1 ? unknown : String.fromCharCode(33 + index), group, rgb, ink, edge: markers[group] };
+});
 const byCharacter = new Map(inks.map(ink => [ink.character, ink]));
 export const eiInk = character => byCharacter.get(character) ?? byCharacter.get(unknown);
 
@@ -93,13 +102,13 @@ export function readEIText(bytes) {
   return null;
 }
 
-function colorLookup() {
+function colorLookup(codebook, edges, radius) {
   const table = new Map();
-  const colors = [...inks, ...eiStops.map((hex, group) => ({ group, rgb: toRGB(hex), marker: true }))];
+  const colors = [...codebook, ...edges.map(hex => ({ rgb: toRGB(hex) }))];
   colors.forEach((entry, index) => {
     const [r, g, b] = entry.rgb;
-    for (let dr = -4; dr <= 4; dr++) for (let dg = -4; dg <= 4; dg++) for (let db = -4; db <= 4; db++) {
-      if (dr * dr + dg * dg + db * db > 18) continue;
+    for (let dr = -radius; dr <= radius; dr++) for (let dg = -radius; dg <= radius; dg++) for (let db = -radius; db <= radius; db++) {
+      if (dr * dr + dg * dg + db * db > radius * radius) continue;
       if (r + dr < 0 || r + dr > 255 || g + dg < 0 || g + dg > 255 || b + db < 0 || b + db > 255) continue;
       table.set(rgbKey(r + dr, g + dg, b + db), index + 1);
     }
@@ -109,8 +118,8 @@ function colorLookup() {
 
 const median = values => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
-export function readEIBlocks({ data, width, height }) {
-  const lookup = colorLookup();
+function readBlocks({ data, width, height }, codebook, edges, radius) {
+  const lookup = colorLookup(codebook, edges, radius);
   const stride = width * 4;
   const colorAt = pixel => data[pixel + 3] >= 205 ? lookup.get(rgbKey(data[pixel], data[pixel + 1], data[pixel + 2])) ?? 0 : 0;
   const rows = [];
@@ -119,13 +128,13 @@ export function readEIBlocks({ data, width, height }) {
     let found = false;
     for (let x = 0; x < width; x++) {
       const pixel = y * stride + x * 4;
-      const marker = colorAt(pixel) - inks.length - 1;
-      if (marker < 0 || colorAt(pixel - stride) > inks.length) continue;
+      const marker = colorAt(pixel) - codebook.length - 1;
+      if (marker < 0 || colorAt(pixel - stride) > codebook.length) continue;
       // The upper edge may occupy a blended pixel in a saved screenshot.
       const first = colorAt(pixel - stride);
       const second = y >= 2 && !first ? colorAt(pixel - 2 * stride) : 0;
       const match = first || second || (y >= 3 ? colorAt(pixel - 3 * stride) : 0);
-      if (match < 1 || match > inks.length || inks[match - 1].group !== marker) continue;
+      if (match < 1 || match > codebook.length || codebook[match - 1].group !== marker) continue;
       if (y < 4 || ![2, 3, 4].some(step => colorAt(pixel - step * stride) === match)) continue;
       if (!found && (!row || y - row.last > 2)) {
         row = { first: y, last: y, codes: new Uint8Array(width) };
@@ -153,14 +162,14 @@ export function readEIBlocks({ data, width, height }) {
         }
         if (pixels >= 3) {
           heights.push(pixels);
-          blocks.push({ start, end: x, character: inks[code - 1].character });
+          blocks.push({ start, end: x, character: codebook[code - 1].character });
         }
       }
       start = x;
     }
     return { y: first, blocks };
   }).filter(line => line.blocks.length);
-  if (!lines.length) throw new Error('No E+I blocks found. Try an E+I PNG or a sharp, straight-on crop of its blocks.');
+  if (!lines.length) return null;
 
   const bodyHeight = median(heights);
   const spaceWidth = Math.max(2, bodyHeight * .36);
@@ -176,6 +185,12 @@ export function readEIBlocks({ data, width, height }) {
       return ' '.repeat(spaces) + block.character;
     }).join('');
   }).join('');
+}
+
+export function readEIBlocks(image) {
+  const text = readBlocks(image, inks, markers, 11) ?? readBlocks(image, legacyInks, reference, 4);
+  if (text === null) throw new Error('No E+I blocks found. Try an E+I PNG or a sharp, straight-on crop of its blocks.');
+  return text;
 }
 
 export async function decodeEIImage(file) {

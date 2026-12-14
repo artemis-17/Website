@@ -3,12 +3,18 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { attachEIText, eiInk, eiStops, readEIBlocks, readEIText } from '../typewriter-ei.js';
 
-test('printable ASCII has distinct E+I shades and the four reference swatches are reserved', () => {
+test('E+I keeps the four reference swatches and separates every printable symbol by at least 25 RGB units', () => {
   const chars = Array.from({ length: 94 }, (_, index) => String.fromCharCode(index + 33));
-  const shades = chars.map(char => eiInk(char).ink);
-  assert.equal(new Set(shades).size, chars.length);
-  assert.ok(eiStops.every(base => !shades.includes(base)));
-  assert.equal(eiInk('Q').edge, eiStops[3]);
+  const colors = chars.map(eiInk);
+  for (const reference of ['#740a13', '#e3d3ad', '#f4efe0', '#b0c4d5']) {
+    assert.ok(eiStops.includes(reference));
+    assert.ok(colors.some(color => color.ink === reference));
+  }
+  colors.forEach((color, index) => {
+    for (const other of colors.slice(index + 1)) {
+      assert.ok(Math.hypot(...color.rgb.map((value, channel) => value - other.rgb[channel])) >= 25);
+    }
+  });
   assert.equal(eiInk('é').character, '�');
 });
 
@@ -23,19 +29,19 @@ test('a PNG round trip preserves Unicode, blank lines and meaningful whitespace'
   assert.equal(readEIText(encoded), null);
 });
 
-function picture(lines, includeEdges = true) {
+function picture(lines, { includeEdges = true, shift = [0, 0, 0], inkFor = eiInk } = {}) {
   const width = 380;
   const height = 120;
   const data = new Uint8ClampedArray(width * height * 4).fill(255);
   function fill(x, y, w, h, color) {
-    const rgb = color.slice(1).match(/../g).map(part => parseInt(part, 16));
+    const rgb = color.slice(1).match(/../g).map((part, channel) => parseInt(part, 16) + shift[channel]);
     for (let row = y; row < y + h; row++) for (let col = x; col < x + w; col++) data.set(rgb, (row * width + col) * 4);
   }
   lines.forEach((line, row) => {
     let x = 6;
     for (const character of line) {
       if (character === ' ') { x += 7; continue; }
-      const style = eiInk(character);
+      const style = inkFor(character);
       const size = character === 'i' || character === '!' ? 4 : 10;
       fill(x, row * 35 + 5, size, 20, style.ink);
       if (includeEdges) fill(x, row * 35 + 25, size, 3, style.edge);
@@ -48,8 +54,22 @@ function picture(lines, includeEdges = true) {
 test('pixel decoding reads repeated blocks, case, punctuation, spaces and rows', () => {
   const lines = ['E+I 123!', 'coffee ii', 'Aa'];
   assert.equal(readEIBlocks(picture(lines)), lines.join('\n'));
+  assert.equal(readEIBlocks(picture(lines, { shift: [7, -4, 4] })), lines.join('\n'));
 });
 
 test('the decoder rejects plain color blocks without the E+I edge pattern', () => {
-  assert.throws(() => readEIBlocks(picture(['E+I'], false)), /No E\+I blocks found/);
+  assert.throws(() => readEIBlocks(picture(['E+I'], { includeEdges: false })), /No E\+I blocks found/);
+});
+
+test('screenshots from the original E+I palette still decode', () => {
+  const original = {
+    E: { ink: '#b0ced5', edge: '#b0c4d5' },
+    '+': { ink: '#e3c9a3', edge: '#e3d3ad' },
+    I: { ink: '#a6c4df', edge: '#b0c4d5' },
+    1: { ink: '#f4e5e0', edge: '#f4efe0' },
+    2: { ink: '#f4efd6', edge: '#f4efe0' },
+    3: { ink: '#f4efea', edge: '#f4efe0' },
+    '!': { ink: '#d9d3ad', edge: '#e3d3ad' }
+  };
+  assert.equal(readEIBlocks(picture(['E+I 123!'], { inkFor: character => original[character] })), 'E+I 123!');
 });
