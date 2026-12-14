@@ -1,16 +1,24 @@
-// Printable ASCII in character-code order, followed by the fallback glyph.
-// Each color is separated from its neighbors by at least 25 RGB units.
-export const eiColors = [
-  '#74876b', '#346559', '#c2e0d6', '#677b9a', '#b8ceb6', '#b0c4d5', '#6c792a', '#964047',
-  '#d9baae', '#86b7c1', '#7283b6', '#264a41', '#dada8b', '#7e3d55', '#72a172', '#ce7664',
-  '#899b31', '#ba7a3b', '#313b62', '#5395a2', '#6d5422', '#a34e65', '#6b6bb3', '#ae493d',
-  '#dad7ea', '#458771', '#766146', '#8c2c2c', '#8272a1', '#947fbd', '#da9f8b', '#87a49c',
-  '#454587', '#549680', '#c0d06c', '#d8c0d8', '#ce8588', '#6a3625', '#ad8dc4', '#a99375',
-  '#795e8d', '#ce8953', '#c9a6c9', '#d491b3', '#ccab52', '#3e2d43', '#740a13', '#525d1d',
-  '#cc7ba3', '#95774f', '#a0ab69', '#846d2a', '#232343', '#945e4c', '#86482c', '#6b4587',
-  '#938276', '#5d514a', '#4d4138', '#956b80', '#a5ba3b', '#7e7063', '#b68fa4', '#4e7451',
-  '#e3d3ad', '#9dbe9d', '#705163', '#af7261', '#b29438', '#506f9b', '#8b5dac', '#a267a2',
-  '#969fbd', '#baa9a0', '#933966', '#5757a8', '#42491d', '#55767c', '#5a5d7c', '#72b69f',
-  '#8a586b', '#b84780', '#f4efe0', '#5d2842', '#b45f75', '#514461', '#878ba1', '#8f9362',
-  '#c36594', '#7e8b41', '#c79d6a', '#cc5c5c', '#a9aec6', '#453021', '#ae7a90'
-];
+// The 64 colors in the supplied swatch, plus four complementary colors to
+// cover the default palette's 68 letters, digits, and punctuation symbols.
+export const eiColors = {
+  Vowels: [
+    '#97daff', '#9aff97', '#fcdf8c', '#f9a5d6', '#824dc2'
+  ],
+  Consonants: [
+    '#1b4a4c', '#919b3f', '#bd7189', '#4b84d4', '#f66573', '#9aaec0', '#1c3756', '#dc4086',
+    '#b183f2', '#ccc597', '#5e393b', '#102a33', '#b2d36a', '#ec9faa', '#62baed', '#d43542',
+    '#603e20', '#2a8782', '#f66db0', '#56bc7d', '#978f62'
+  ],
+  Punctuation: [
+    '#3d1f3d', '#1e1b5a', '#f8a969', '#fbccd0', '#5ea1ae', '#9e2437', '#3c2c6a', '#37aaa5',
+    '#fbd3ab', '#36896d', '#5c5d40', '#6e3352', '#342e8b', '#f66756', '#f8f1ad', '#447690',
+    '#6d1b2e', '#411f68', '#50d3cc', '#c68079', '#25665b', '#363f21', '#944c69', '#3b4bb5',
+    '#ab3b3e', '#b96436', '#29526c', '#ab2d69', '#5b308e', '#8bfae6', '#855653', '#ffffff'
+  ],
+  Numbers: [
+    '#000000', '#13173e', '#2b326a', '#484b8e', '#6d74b4', '#929edf', '#c4d9f3', '#a193c6',
+    '#7a6aa7', '#524281'
+  ]
+};
+
+export const eiStops = ['#13173e', '#484b8e', '#929edf', '#c4d9f3', '#824dc2', '#9aff97', '#36896d', '#37aaa5', '#fcdf8c', '#f8a969', '#f66756', '#9e2437', '#dc4086', '#fbccd0'];

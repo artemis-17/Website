@@ -1,5 +1,5 @@
 import { colorFor, groups, paletteStops } from './typewriter-palettes.js';
-import { attachEIText, decodeEIImage, eiInk, eiName, eiStops } from './typewriter-ei.js?v=3';
+import { attachEIText, decodeEIImage, eiInk, eiName, eiStops } from './typewriter-ei.js?v=4';
 
 const defaults = {
   text: 'Color is a form of handwriting.\n\n  Each letter leaves a trace.\n  Each space lets it breathe.',
@@ -74,8 +74,7 @@ function refreshPalette() {
     sample.style.backgroundColor = color;
     return sample;
   }));
-  const legendGroups = state.palette === eiName ? { ...groups, Uppercase: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'] } : groups;
-  legend.replaceChildren(...Object.entries(legendGroups).map(([name, characters]) => {
+  legend.replaceChildren(...Object.entries(groups).map(([name, characters]) => {
     const group = document.createElement('section');
     group.className = 'legend-group';
     const heading = document.createElement('h3');
@@ -196,8 +195,6 @@ function measure() {
 
 function draw(context, layout, mode) {
   const colors = new Map();
-  let previousCharacter;
-  let alternateEdge = false;
   if (mode === 'text') {
     context.font = `${state.size}px ${layout.family}`;
     context.fontKerning = 'none';
@@ -208,16 +205,6 @@ function draw(context, layout, mode) {
   for (const mark of layout.marks) {
     if (mode === 'text') {
       context.fillText(mark.character, mark.x, mark.middle);
-    } else if (state.palette === eiName) {
-      const color = eiInk(mark.character);
-      const edgeHeight = Math.min(mark.height * .25, Math.max(2, mark.height * .12));
-      const width = mark.width + (state.tracking === 0 ? .2 : 0);
-      alternateEdge = mark.character === previousCharacter && !alternateEdge;
-      previousCharacter = mark.character;
-      context.fillStyle = color.ink;
-      context.fillRect(mark.x, mark.y, width, mark.height);
-      context.fillStyle = alternateEdge ? color.alternateEdge : color.edge;
-      context.fillRect(mark.x, mark.y + mark.height - edgeHeight, width, edgeHeight);
     } else {
       if (!colors.has(mark.character)) colors.set(mark.character, ink(mark.character));
       context.fillStyle = colors.get(mark.character);
@@ -302,7 +289,7 @@ imageInput.addEventListener('change', async () => {
     if (request !== decodeRequest) return;
     decodedText.value = result.text;
     copyButton.disabled = !result.text;
-    decodeStatus.textContent = result.exact ? 'Recovered the original text.' : 'Recovered visible blocks. Check spacing and line breaks against the image.';
+    decodeStatus.textContent = result.exact ? 'Recovered the original text.' : 'Recovered visible blocks. Check repeats, spacing, and line breaks against the image.';
   } catch (error) {
     if (request === decodeRequest) decodeStatus.textContent = error.message;
   } finally {
