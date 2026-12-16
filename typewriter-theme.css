@@ -4,6 +4,8 @@
   --ink: #241946;
   --muted: #4f4468;
   --accent: #38258c;
+  --selection-background: #d8c6f5;
+  --selection-text: #241946;
   --rule: #8c82a7;
   --faint: #d4cedf;
   --white: #fffdfa;
@@ -36,6 +38,8 @@
 .typewriter .paper-toolbar .export-button { background: #372373; color: #fff5df; }
 .typewriter .paper-toolbar .export-button:hover { background: #48308e; }
 .typewriter .composition-paper { box-shadow: 0 0 0 1px #8c82a7; }
+#composition::selection { background-color: var(--selection-background); color: var(--selection-text); }
+#composition.color-view::selection { background-color: #9d7bde59; color: transparent; }
 .typewriter .paper-caption { font-weight: bold; }
 @media (max-width: 380px) {
   .typewriter .paper-toolbar button { padding-inline: .28rem; }

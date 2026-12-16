@@ -17,6 +17,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--body); }
+::selection { background-color: var(--selection-background, var(--accent)); color: var(--selection-text, var(--white)); }
 h1, h2, h3, p { margin: 0; }
 canvas { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
